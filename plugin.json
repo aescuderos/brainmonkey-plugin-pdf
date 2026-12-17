@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "gestionar_pdf",
+  "label": "PDF tools",
+  "capabilities": ["read_binary", "binary_chunk", "create_binary", "write_chunk", "finish_binary", "run_isolated"],
+  "resources": ["pdf_worker.py"],
+  "workers": {
+    "render": {
+      "path": "runtime/bin/pdftoppm",
+      "env": {"LD_LIBRARY_PATH": "/tmp/plugin/runtime/lib", "OMP_THREAD_LIMIT": "1"}
+    },
+    "ocr": {
+      "path": "runtime/bin/tesseract",
+      "env": {"LD_LIBRARY_PATH": "/tmp/plugin/runtime/lib", "OMP_THREAD_LIMIT": "1", "TESSDATA_PREFIX": "/tmp/plugin/runtime/tessdata"}
+    }
+  },
+  "definition": {
+    "name": "gestionar_pdf",
+    "description": "Gestiona PDF locales con autorización: leer (texto, metadatos y campos), ocr (extraer texto de páginas escaneadas), crear (PDF desde texto), paginas (unir, dividir o reordenar páginas), anotar (añadir texto) o formulario (rellenar campos). La salida siempre debe ser un PDF nuevo.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "accion": {"type": "string", "enum": ["leer", "ocr", "crear", "paginas", "anotar", "formulario"]},
+        "ruta": {"type": "string", "description": "Ruta absoluta del PDF de entrada"},
+        "destino": {"type": "string", "description": "Ruta absoluta del nuevo PDF, sin sobrescribir"},
+        "texto": {"type": "string", "description": "Texto a crear o añadir"},
+        "pagina": {"type": "integer", "description": "Número de página desde 1"},
+        "cantidad": {"type": "integer", "description": "Número de páginas a leer u OCR"},
+        "inicio_campo": {"type": "integer", "description": "Desplazamiento desde cero para listar campos"},
+        "idioma": {"type": "string", "enum": ["spa", "eng", "spa+eng"]},
+        "paginas": {
+          "type": "array",
+          "description": "Lista ordenada de páginas para el nuevo PDF; permite unir o dividir.",
+          "items": {"type": "object", "properties": {
+            "ruta": {"type": "string"}, "pagina": {"type": "integer"}
+          }, "required": ["ruta", "pagina"]}
+        },
+        "campos": {"type": "object", "description": "Nombres y valores de campos de formulario"}
+      },
+      "required": ["accion"]
+    }
+  }
+}
